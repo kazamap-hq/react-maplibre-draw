@@ -1,0 +1,22 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "rootDir": "..",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node", "@vitest/browser-playwright"],
+    "noEmit": true,
+    // Use this package's src without building it (as the alias in vitest.e2e.config.ts)
+    "paths": {
+      "@kazamap/react-maplibre-draw": ["../src/index.ts"]
+    }
+  },
+  "include": [".", "../vitest.e2e.config.ts"],
+  "exclude": []
+}

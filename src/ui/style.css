@@ -1,0 +1,411 @@
+/* The default UI of react-maplibre-draw. Import it with: import "@kazamap/react-maplibre-draw/style.css".
+   Inside the MapLibre control (.maplibregl-ctrl-group) the buttons take MapLibre's own look; these rules add what
+   MapLibre does not have (pressed and unavailable buttons, a separator, a horizontal toolbar, a dark theme), so the
+   toolbar also works outside a control.
+
+   Colours are CSS variables, each with the light value as its fallback. Set them on any ancestor to change them
+   (for the dark theme, on .rmd-theme-dark, which sets them itself):
+     --rmd-bg, --rmd-fg, --rmd-muted (the hint), --rmd-border (between buttons), --rmd-separator, --rmd-hover,
+     --rmd-pressed-bg, --rmd-pressed-fg, --rmd-focus, --rmd-shadow (the ring around the group and the notes),
+     --rmd-reject-bg, --rmd-reject-fg, --rmd-reject-ring, --rmd-font, and --rmd-icon-size (20px: the most an icon takes)
+   <MapLibreDraw theme> puts .rmd-theme-light, .rmd-theme-dark or .rmd-theme-auto (follows prefers-color-scheme) on
+   the control; outside it, put .rmd-theme-dark on an ancestor of <DrawToolbar>
+
+   Each button has a class of its own besides .rmd-button: .rmd-button-select, -point, -line, -polygon, -rectangle,
+   -circle, -undo, -redo, -delete, -join, -union, -subtract, -splitSelection, -split, -confirm, -pickCycle, -boxSelect,
+   -snap, -link, -joinOnSnap, -splitPick. The choice of how to keep the pieces of a split is .rmd-split-choice (its buttons
+   .rmd-split-choice-multi, -features, -pick, -cancel), and why the pieces picked cannot be kept .rmd-pick-refused.
+   A pressed button has [aria-pressed="true"], an unavailable one [aria-disabled="true"].
+   A group of buttons shown as one (<DrawToolGroup>) is .rmd-group: its button, the triangle in the corner that opens
+   it (.rmd-group-toggle, [aria-expanded="true"] while open) and the buttons flying out beside the toolbar (.rmd-flyout).
+   For icons or buttons of your own, see the `icons` and `renderButton` props */
+
+.rmd-theme-dark {
+  --rmd-bg: #262626;
+  --rmd-fg: #e5e5e5;
+  --rmd-muted: #a3a3a3;
+  --rmd-border: #404040;
+  --rmd-separator: #171717;
+  --rmd-hover: rgba(255, 255, 255, 0.08);
+  --rmd-pressed-bg: #1e3a8a;
+  --rmd-pressed-fg: #bfdbfe;
+  --rmd-focus: #38bdf8;
+  --rmd-shadow: rgba(0, 0, 0, 0.45);
+  --rmd-reject-bg: #431407;
+  --rmd-reject-fg: #fed7aa;
+  --rmd-reject-ring: rgba(251, 146, 60, 0.5);
+}
+
+/* The same values as .rmd-theme-dark (CSS has no way to share them) */
+@media (prefers-color-scheme: dark) {
+  .rmd-theme-auto {
+    --rmd-bg: #262626;
+    --rmd-fg: #e5e5e5;
+    --rmd-muted: #a3a3a3;
+    --rmd-border: #404040;
+    --rmd-separator: #171717;
+    --rmd-hover: rgba(255, 255, 255, 0.08);
+    --rmd-pressed-bg: #1e3a8a;
+    --rmd-pressed-fg: #bfdbfe;
+    --rmd-focus: #38bdf8;
+    --rmd-shadow: rgba(0, 0, 0, 0.45);
+    --rmd-reject-bg: #431407;
+    --rmd-reject-fg: #fed7aa;
+    --rmd-reject-ring: rgba(251, 146, 60, 0.5);
+  }
+}
+
+/* The MapLibre control: its group takes our colours (the selectors are as specific as MapLibre's, plus one) */
+.maplibregl-ctrl.maplibregl-ctrl-group.rmd-control {
+  position: relative;
+  background: var(--rmd-bg, #fff);
+  box-shadow: 0 0 0 2px var(--rmd-shadow, rgba(0, 0, 0, 0.1));
+}
+
+.rmd-toolbar {
+  display: flex;
+  flex-direction: column;
+}
+
+.rmd-toolbar.rmd-horizontal {
+  flex-direction: row;
+}
+
+.rmd-toolbar .rmd-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  border: 0;
+  color: var(--rmd-fg, #333);
+  background-color: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* An icon of your own (an image, a bigger SVG, …) is shrunk to fit, keeping its proportions, instead of spilling over
+   the next buttons. Only shrunk: a smaller icon keeps its size */
+.rmd-toolbar .rmd-button > * {
+  flex: none;
+  max-width: var(--rmd-icon-size, 20px);
+  max-height: var(--rmd-icon-size, 20px);
+  object-fit: contain;
+}
+
+.rmd-toolbar .rmd-button + .rmd-button {
+  border-top: 1px solid var(--rmd-border, #ddd);
+}
+
+.rmd-toolbar.rmd-horizontal .rmd-button + .rmd-button {
+  border-top: 0;
+  border-left: 1px solid var(--rmd-border, #ddd);
+}
+
+.rmd-toolbar .rmd-button:not([aria-disabled="true"]):hover {
+  background-color: var(--rmd-hover, rgba(0, 0, 0, 0.05));
+}
+
+.rmd-toolbar .rmd-button[aria-pressed="true"],
+.rmd-toolbar .rmd-button[aria-pressed="true"]:not([aria-disabled="true"]):hover {
+  color: var(--rmd-pressed-fg, #1d4ed8);
+  background-color: var(--rmd-pressed-bg, #dbeafe);
+}
+
+/* Unavailable buttons keep their focus (aria-disabled, not disabled), so they are only shown faded */
+.rmd-toolbar .rmd-button[aria-disabled="true"],
+.rmd-toolbar .rmd-button[aria-disabled="true"]:hover {
+  opacity: 0.35;
+  background-color: transparent;
+  cursor: default;
+}
+
+.rmd-toolbar .rmd-button:focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 2px 2px var(--rmd-focus, #0096ff);
+}
+
+.rmd-toolbar .rmd-button:focus:not(:focus-visible) {
+  box-shadow: none;
+}
+
+/* MapLibre rounds the focus ring of the first and last button of a vertical group; the same along a horizontal one */
+.rmd-toolbar.rmd-horizontal .rmd-button:focus:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.rmd-toolbar.rmd-horizontal .rmd-button:focus:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.rmd-toolbar.rmd-horizontal .rmd-button:focus:only-child {
+  border-radius: inherit;
+}
+
+/* A group of buttons shown as one: the line between buttons goes on the group, as its button is not their sibling */
+.rmd-toolbar .rmd-group {
+  position: relative;
+  flex: none;
+}
+
+.rmd-toolbar .rmd-button + .rmd-group,
+.rmd-toolbar .rmd-group + .rmd-button,
+.rmd-toolbar .rmd-group + .rmd-group {
+  border-top: 1px solid var(--rmd-border, #ddd);
+}
+
+.rmd-toolbar.rmd-horizontal .rmd-button + .rmd-group,
+.rmd-toolbar.rmd-horizontal .rmd-group + .rmd-button,
+.rmd-toolbar.rmd-horizontal .rmd-group + .rmd-group {
+  border-top: 0;
+  border-left: 1px solid var(--rmd-border, #ddd);
+}
+
+.rmd-toolbar .rmd-group > .rmd-button:focus {
+  border-radius: 0;
+}
+
+/* The triangle in the corner of the group's button (as MapLibre's rules for buttons, made a little more specific) */
+.rmd-toolbar .rmd-group-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--rmd-fg, #333);
+  background: transparent;
+  cursor: pointer;
+}
+
+.rmd-toolbar .rmd-group-toggle::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  border-style: solid;
+  border-width: 0 0 5px 5px;
+  border-color: transparent transparent currentColor transparent;
+  opacity: 0.6;
+}
+
+.rmd-toolbar .rmd-group-toggle:hover::after,
+.rmd-toolbar .rmd-group-toggle[aria-expanded="true"]::after {
+  opacity: 1;
+}
+
+.rmd-toolbar .rmd-group-toggle:focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 2px 2px var(--rmd-focus, #0096ff);
+}
+
+/* The buttons flying out: a row beside a vertical toolbar (toward the map), a column under (or over) a horizontal one */
+.rmd-flyout {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(100% + 6px);
+  display: flex;
+  flex-direction: row;
+  background: var(--rmd-bg, #fff);
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--rmd-shadow, rgba(0, 0, 0, 0.1));
+}
+
+.rmd-flyout[hidden] {
+  display: none;
+}
+
+.maplibregl-ctrl-top-right .rmd-toolbar.rmd-vertical .rmd-flyout,
+.maplibregl-ctrl-bottom-right .rmd-toolbar.rmd-vertical .rmd-flyout {
+  left: auto;
+  right: calc(100% + 6px);
+}
+
+.rmd-toolbar.rmd-horizontal .rmd-flyout {
+  top: calc(100% + 6px);
+  left: 0;
+  flex-direction: column;
+}
+
+.maplibregl-ctrl-top-right .rmd-toolbar.rmd-horizontal .rmd-flyout,
+.maplibregl-ctrl-bottom-right .rmd-toolbar.rmd-horizontal .rmd-flyout {
+  left: auto;
+  right: 0;
+}
+
+.maplibregl-ctrl-bottom-left .rmd-toolbar.rmd-horizontal .rmd-flyout,
+.maplibregl-ctrl-bottom-right .rmd-toolbar.rmd-horizontal .rmd-flyout {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.rmd-toolbar .rmd-flyout .rmd-button + .rmd-button {
+  border-top: 0;
+  border-left: 1px solid var(--rmd-border, #ddd);
+}
+
+.rmd-toolbar.rmd-horizontal .rmd-flyout .rmd-button + .rmd-button {
+  border-left: 0;
+  border-top: 1px solid var(--rmd-border, #ddd);
+}
+
+.rmd-toolbar .rmd-flyout .rmd-button:focus {
+  border-radius: 0;
+}
+
+.rmd-toolbar .rmd-flyout .rmd-button:focus:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.rmd-toolbar .rmd-flyout .rmd-button:focus:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.rmd-toolbar.rmd-horizontal .rmd-flyout .rmd-button:focus:first-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.rmd-toolbar.rmd-horizontal .rmd-flyout .rmd-button:focus:last-child {
+  border-radius: 0 0 4px 4px;
+}
+
+/* Between groups of buttons: a band across the toolbar */
+.rmd-separator {
+  flex: none;
+  height: 3px;
+  background: var(--rmd-separator, #eee);
+  border-top: 1px solid var(--rmd-border, #ddd);
+  border-bottom: 1px solid var(--rmd-border, #ddd);
+}
+
+.rmd-horizontal .rmd-separator {
+  width: 3px;
+  height: auto;
+  border: 0;
+  border-left: 1px solid var(--rmd-border, #ddd);
+  border-right: 1px solid var(--rmd-border, #ddd);
+}
+
+/* What is selected, what to do next and why something was not accepted, beside the toolbar (inside the MapLibre
+   control, so it moves with the corner): to the side of a vertical toolbar, under (or over) a horizontal one */
+.rmd-aside {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 6px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.maplibregl-ctrl-top-right .rmd-vertical .rmd-aside,
+.maplibregl-ctrl-bottom-right .rmd-vertical .rmd-aside {
+  left: auto;
+  right: calc(100% + 6px);
+  align-items: flex-end;
+}
+
+.maplibregl-ctrl-bottom-left .rmd-vertical .rmd-aside,
+.maplibregl-ctrl-bottom-right .rmd-vertical .rmd-aside {
+  top: auto;
+  bottom: 0;
+}
+
+.rmd-control.rmd-horizontal .rmd-aside {
+  top: calc(100% + 6px);
+  left: 0;
+}
+
+.maplibregl-ctrl-top-right .rmd-horizontal .rmd-aside,
+.maplibregl-ctrl-bottom-right .rmd-horizontal .rmd-aside {
+  left: auto;
+  right: 0;
+  align-items: flex-end;
+}
+
+.maplibregl-ctrl-bottom-left .rmd-horizontal .rmd-aside,
+.maplibregl-ctrl-bottom-right .rmd-horizontal .rmd-aside {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.rmd-status,
+.rmd-hint,
+.rmd-reject,
+.rmd-pick-refused,
+.rmd-split-choice {
+  padding: 4px 8px;
+  font: var(--rmd-font, 12px/1.4 system-ui, sans-serif);
+  border-radius: 4px;
+}
+
+.rmd-status,
+.rmd-hint {
+  white-space: nowrap;
+  color: var(--rmd-fg, #333);
+  background: var(--rmd-bg, #fff);
+  box-shadow: 0 0 0 2px var(--rmd-shadow, rgba(0, 0, 0, 0.1));
+}
+
+.rmd-hint {
+  color: var(--rmd-muted, #555);
+}
+
+/* How to keep the pieces of a split: its ways as buttons (they take clicks, unlike the rest of the notes) */
+.rmd-split-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 320px;
+  width: max-content;
+  color: var(--rmd-fg, #333);
+  background: var(--rmd-bg, #fff);
+  box-shadow: 0 0 0 2px var(--rmd-shadow, rgba(0, 0, 0, 0.1));
+  pointer-events: auto;
+}
+
+/* More specific than MapLibre's rules for the buttons of a control (29 × 29 px, no border) */
+.rmd-split-choice-prompt,
+.rmd-split-choice button[class^="rmd-split-choice-"] {
+  flex: none;
+  white-space: nowrap;
+}
+
+.rmd-split-choice button[class^="rmd-split-choice-"] {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  padding: 2px 8px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--rmd-border, #ddd);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.rmd-split-choice button[class^="rmd-split-choice-"]:hover {
+  background: var(--rmd-hover, rgba(0, 0, 0, 0.05));
+}
+
+.rmd-split-choice button[class^="rmd-split-choice-"]:focus-visible {
+  outline: 2px solid var(--rmd-focus, #0ea5e9);
+  outline-offset: 1px;
+}
+
+/* Why the last input or operation was not accepted, and why the pieces picked cannot be kept */
+.rmd-reject,
+.rmd-pick-refused {
+  max-width: 260px;
+  width: max-content;
+  color: var(--rmd-reject-fg, #7c2d12);
+  background: var(--rmd-reject-bg, #fff7ed);
+  box-shadow: 0 0 0 2px var(--rmd-reject-ring, rgba(234, 88, 12, 0.35));
+}

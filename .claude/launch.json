@@ -1,0 +1,46 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "playground",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5200
+    },
+    {
+      "name": "playground-5201",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "playground",
+        "--config",
+        "playground/vite.config.ts",
+        "--port",
+        "5201"
+      ],
+      "port": 5201
+    },
+    {
+      "name": "playground-auto",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "npx vite playground --config playground/vite.config.ts --port ${PORT:-5202}"
+      ],
+      "port": 5202,
+      "autoPort": true
+    },
+    {
+      "name": "pages-preview",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "npm run build:demo && S=${TMPDIR:-/tmp}/rmd-pages && rm -rf $S && mkdir -p $S && cp -R playground/dist $S/react-maplibre-draw && python3 -m http.server 5210 --directory $S"
+      ],
+      "port": 5210
+    }
+  ]
+}

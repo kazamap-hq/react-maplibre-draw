@@ -1,0 +1,17 @@
+{
+    "folders": [
+        {"path": "."}
+    ],
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "name": "playground: dev",
+                "type": "node-terminal",
+                "request": "launch",
+                "command": "npm run dev",
+                "cwd": "${workspaceFolder}"
+            }
+        ]
+    }
+}
