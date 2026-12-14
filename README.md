@@ -243,9 +243,23 @@ shows in the diff.
 
 - **CI** ([`ci.yml`](.github/workflows/ci.yml)): everything above (format, types, unit, E2E in Chromium, the demo
   build) on each push to `main` and each pull request
-- **Pages** ([`pages.yml`](.github/workflows/pages.yml)): deploys the demo after CI passes on `main`
+- **Pages** ([`pages.yml`](.github/workflows/pages.yml)): deploys the demo when a release is published, built from
+  the release's tag, so the demo is the version on npm
 - **CodeQL** ([`codeql.yml`](.github/workflows/codeql.yml)): GitHub's static security analysis of the code and the
   workflows
+
+### Releasing
+
+[`scripts/release.sh`](scripts/release.sh) does it in two steps, each from an up-to-date `main`:
+
+```bash
+scripts/release.sh prepare minor  # patch (the default), minor or major: opens the pull request "Release vX.Y.Z"
+scripts/release.sh publish        # once that is merged: tags vX.Y.Z, publishes to npm, creates the GitHub release
+```
+
+`prepare` also raises any `@kazamap/*` dependency to its latest version on npm. `publish` stops unless CI passed on
+main's commit, and skips what is already done (the tag, the npm version, the release), so after a failure the same
+command goes on from where it stopped.
 
 ## License
 

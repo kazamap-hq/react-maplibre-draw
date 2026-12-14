@@ -1,13 +1,13 @@
-# Deploys the playground to GitHub Pages, only after CI has passed on main: a broken demo is never published, and
-# when a build fails the last good one stays up.
+# Deploys the playground to GitHub Pages when a release is published (scripts/release.sh publish), built from the
+# release's tag: the demo shows what npm has, not what main has since. When a build fails the last good one stays up.
+# Run by hand, it builds the branch or tag picked in the Actions tab.
+# The github-pages environment has to allow the release tags (v*) to deploy, next to main.
 # Pages needs the repository to be public (or a paid plan): skipped on a private one
 name: Pages
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions: {}
@@ -20,16 +20,15 @@ jobs:
   build:
     if: >-
       !github.event.repository.private &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+      (github.event_name == 'workflow_dispatch' || !github.event.release.prerelease)
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The commit CI passed on (main may have moved on since)
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # The release's tag (or, run by hand, the ref picked)
+          ref: ${{ github.event.release.tag_name || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
