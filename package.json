@@ -1,6 +1,6 @@
 {
   "name": "@kazamap/react-maplibre-draw",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "keywords": [
     "maplibre",
     "maplibre-gl",
@@ -54,7 +54,7 @@
     "prepublishOnly": "npm run clean && npm run build"
   },
   "dependencies": {
-    "@kazamap/draw": "^0.1.1"
+    "@kazamap/draw": "^0.1.2"
   },
   "peerDependencies": {
     "maplibre-gl": "^5.24.0 || ^6.0.0",
