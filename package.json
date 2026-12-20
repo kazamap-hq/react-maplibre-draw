@@ -64,19 +64,19 @@
   "devDependencies": {
     "@anthropic-ai/sdk": "1.17.0",
     "@types/geojson": "7946.0.16",
-    "@types/node": "24.19.0",
+    "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser-playwright": "5.1.2",
-    "maplibre-gl": "6.20.0",
-    "playwright": "1.65.1",
-    "prettier": "3.10.1",
+    "maplibre-gl": "6.21.0",
+    "playwright": "1.65.2",
+    "prettier": "3.10.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-map-gl": "8.1.3",
     "typescript": "6.0.3",
-    "vite": "8.4.0",
+    "vite": "8.4.1",
     "vitest": "5.1.2"
   }
 }
