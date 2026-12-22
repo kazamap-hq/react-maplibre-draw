@@ -81,13 +81,17 @@ npm install @kazamap/draw maplibre-gl
 ```
 
 **Vite and maplibre-gl 6.** maplibre-gl 6 loads its worker from a file next to it
-(`new URL("./maplibre-gl-worker.mjs", import.meta.url)`), which Vite's dependency pre-bundling does not copy ("Worker
-failed to load"). Leave it out of the pre-bundling (maplibre-gl 5 is a UMD bundle and needs no change):
+(`new URL("./maplibre-gl-worker.mjs", import.meta.url)`), which Vite copies neither for the dev server nor into a build
+("Worker failed to load"). Give it the address once, before the first map (maplibre-gl 5 needs none of this):
 
 ```ts
-// vite.config.ts
-export default defineConfig({ optimizeDeps: { exclude: ["maplibre-gl"] } });
+import { setWorkerUrl } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+
+setWorkerUrl(workerUrl);
 ```
+
+This needs maplibre-gl 6.13 or later: before that, the worker imports a second file, which is missing from a build.
 
 ## Usage
 
