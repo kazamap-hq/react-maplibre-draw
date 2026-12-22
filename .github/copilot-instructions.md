@@ -33,7 +33,6 @@ rule users rely on is in `docs/guide.md`.
 
 ## Security
 
-A separate workflow reviews security on the code without comments (`.github/workflows/security-review.yml`). Still
-point out anything that loads or runs code from data, feeds data into `innerHTML`, `dangerouslySetInnerHTML` or URLs,
+Point out anything that loads or runs code from data, feeds data into `innerHTML`, `dangerouslySetInnerHTML` or URLs,
 adds network requests, or widens the permissions of a workflow (releases use npm trusted publishing: `id-token: write`
 must never be reachable from a pull request).
