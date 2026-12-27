@@ -10,7 +10,7 @@ Edit GeoJSON shapes on [MapLibre GL JS](https://maplibre.org/): polygons with ho
 are, with the feel of Illustrator's path editing (select vertices or segments, pull them into shape), snapping to your
 own and other layers, joining, combining and splitting — and **no silent failures**.
 
-> **Status:** feature-complete for the first version, not yet on npm (0.x). The public API is frozen in
+> **Status:** 0.x, feature-complete for the first version. The public API is frozen in
 > [`api-report.md`](api-report.md) (and the core's [`api-report.md`](https://github.com/kazamap-hq/kazamap-draw/blob/main/api-report.md)) and only grows from here.
 
 - **A headless core** ([`@kazamap/draw`](https://github.com/kazamap-hq/kazamap-draw)) that depends on neither React nor any DOM UI, and a
